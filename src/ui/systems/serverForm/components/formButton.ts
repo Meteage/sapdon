@@ -1,6 +1,6 @@
-import { Button } from "../../elements/button.js";
-import { Image } from "../../elements/image.js";
-import { Sprite } from "../../properties/sprite.js";
+import { Button } from "../../../elements/button.js";
+import { Image } from "../../../elements/image.js";
+import { Sprite } from "../../../properties/sprite.js";
 
 /**
  * FormButton：服务端表单按钮（纯样式）。

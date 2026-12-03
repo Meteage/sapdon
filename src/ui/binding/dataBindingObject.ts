@@ -17,7 +17,7 @@
  * - resolve_sibling_scope: boolean - 是否允许选择同级元素而非子元素（默认值：false）
  */
 
-import type { BindingCondition, BindingType, JsonUIBag } from './types.js'
+import type { BindingCondition, BindingType, JsonUIBag } from '../types.js'
 
 type BindingTypeOrString = BindingType | string
 type BindingConditionOrString = BindingCondition | string

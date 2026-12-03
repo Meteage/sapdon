@@ -1,5 +1,5 @@
-import { Layout } from "../../properties/layout.js";
-import { UIElement } from "../../elements/uiElement.js";
+import { Layout } from "../../../properties/layout.js";
+import { UIElement } from "../../../elements/uiElement.js";
 
 /**
  * @deprecated 图标/纹理按钮请改用 FormButton（@common.button + 三态纹理 + 门控绑定）。

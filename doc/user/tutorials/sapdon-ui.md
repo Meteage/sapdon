@@ -204,3 +204,5 @@ _ui_defs.json           # 自动登记
 完整可运行代码见仓库 `examples/test_ui`（含页面 A 内容+按键、页面 B 纯内容两个页面）。API 细节见《Sapdon UI 页面壳系统 API 参考》（`doc/user/api/sapdon-ui.md`）。
 
 `SapdonFormUI`、`FormButtonGrid` 的槽位规则在 [UI API](../api/sapdon-ui.md)。表单怎么被事件触发见[让脚本在游戏里跑起来](../guides/scripts.md)。要做带分类和分页的游戏内手册，见[手册专题](../../guidebook.md)。
+
+想自己搭根面板、自己控制控件层级（而不是用「内容面板 + 按键面板」这套成品封装），见[自己写一份 JSON UI](./custom-ui.md)。

@@ -1,4 +1,4 @@
-import { DataBindingObject } from "../../dataBindingObject.js";
+import { DataBindingObject } from "../../binding/dataBindingObject.js";
 import { Panel } from "../../elements/panel.js";
 import { UIElement } from "../../elements/uiElement.js";
 

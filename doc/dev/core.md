@@ -683,12 +683,13 @@ UIElement (基类: name, type, template, control, layout, properties)
 | 系统 | 文件 | 说明 |
 |------|------|------|
 | `UISystem` | `systems/system.js` | 核心 UI 文件系统，管理 elements + animations |
-| `ServerFormUI` | `systems/sapdon/serverFormUI.ts` | 页面壳路由系统，生成 `server_form.json`（旧名 `SapdonServerUI`） |
-| `SapdonFormUI` | `systems/sapdon/sapdonFormUI.ts` | 一个 UI 文件 = 一条路由：`new SapdonFormUI("ns:nm", 内容面板, 按键面板)`；UI 文件名与 namespace 都是 `ns_nm` |
-| `ChestUISystem` | `systems/chest.js` | 容器 UI 系统 |
-| `ContainerUISystem` | `systems/containerUISystem.ts` | 自定义容器 UI（绝对像素版面 + 槽位声明） |
-| `containerLayout`（纯函数） | `systems/containerLayout.ts` | 槽号 ↔ `grid_position`、像素 `pos` ↔ 格位 `offset`、槽位声明校验；零 import，可离线单测 |
-| `SapdonGuideBook` | `systems/sapdon/sapdonGuideBook.ts` | 数据驱动手册框架类，详见 [guidebook.md](../guidebook.md) |
+| `ServerFormUI` | `systems/serverForm/serverFormUI.ts` | 页面壳路由系统，生成 `server_form.json`（旧名 `SapdonServerUI`） |
+| `SapdonFormUI` | `systems/serverForm/sapdonFormUI.ts` | 一个 UI 文件 = 一条路由：`new SapdonFormUI("ns:nm", 内容面板, 按键面板)`；UI 文件名与 namespace 都是 `ns_nm` |
+| `FormButton` / `FormButtonGrid` / `PagePanelManage` | `systems/serverForm/components/` | ServerFormUI 的配套组件：按钮样式、按钮网格（槽位序号 + 落点）、一屏多页的门控管理器 |
+| `ChestUISystem` | `systems/container/chest.ts` | 容器 UI 系统 |
+| `ContainerUISystem` | `systems/container/containerUISystem.ts` | 自定义容器 UI（绝对像素版面 + 槽位声明） |
+| `containerLayout`（纯函数） | `systems/container/containerLayout.ts` | 槽号 ↔ `grid_position`、像素 `pos` ↔ 格位 `offset`、槽位声明校验；零 import，可离线单测 |
+| `SapdonGuideBook` | `systems/serverForm/guideBook/sapdonGuideBook.ts` | 基于 ServerFormUI 的数据驱动手册，详见 [guidebook.md](../guidebook.md) |
 | `HudUISystem` | `systems/hud/hud.ts` | HUD 系统 |
 | `HudStatePanel` | `systems/hud/hudElement.ts` | HUD 状态面板 |
 

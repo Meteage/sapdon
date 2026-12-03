@@ -129,6 +129,14 @@
 - `build.config` 的 `versionType` 切到 `beta`（预览版调试）。
 - ⚠️ **示例行为变化**：旧存档里按格子落子的位置与现在 17×17 交叉点不兼容，需重开或重摆棋盘。
 
+### 新增：`SapdonCustomUI` —— 用 TS 写自己的 JSON UI 文件（`@sapdon/ui`）
+
+- 新增 `SapdonCustomUI extends UISystem`：`super('ns:nm')` → 文件 `ui/ns_nm.json`、`namespace: ns_nm`，并自动登记进 `_ui_defs.json`（与 `SapdonFormUI` 同一套命名约定）。
+- `ref(el | id)` 生成 `<ns_nm>.<id>` 引用串；`addElement` / `addElements` 链式；`getSystem()` 返回自身。
+- `createRoot({ id?, children? })`：建带 `$panel_id` + `#title_text` 前缀门控的根面板（幂等，重复调用返回已有的 root）；字符串子项自动写成 `child@ns_nm.<id>`。
+- `registerAsFormPage({ name? })`：向 `server_form.json` 追加 gated factory（`long_form → @<ns_nm>.root`），运行期 `ActionFormData().title(panelId)` 即可打开；未建 root 时抛错。
+- 教程新增 `doc/user/tutorials/custom-ui.md`（含完整杂货铺示例与 5 条常见坑）；测试新增 `tests/sapdon-custom-ui.test.mjs`（7 条）。
+
 ### 文档
 
 - README 按标准仓库结构重写：定义句 → 五行示例与产物对照 → 特性 → 环境要求 → 安装 → 快速开始 → 构建期/运行期分层 → 能力表 → 文档索引 → 示例 → 贡献 → 从源码构建 → 许可证；新增英文版 `README.en.md` 并与中文版互链。

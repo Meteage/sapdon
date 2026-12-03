@@ -1,8 +1,8 @@
-import { DataBindingObject } from "../../dataBindingObject.js";
-import { Grid } from "../../elements/grid.js";
-import { UIElement } from "../../elements/uiElement.js";
-import { GridProp } from "../../properties/gridProp.js";
-import { Layout } from "../../properties/layout.js";
+import { DataBindingObject } from "../../../binding/dataBindingObject.js";
+import { Grid } from "../../../elements/grid.js";
+import { UIElement } from "../../../elements/uiElement.js";
+import { GridProp } from "../../../properties/gridProp.js";
+import { Layout } from "../../../properties/layout.js";
 import { FormButton } from "./formButton.js";
 
 /**

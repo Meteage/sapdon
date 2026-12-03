@@ -1,6 +1,5 @@
-export * from './buttonMapping.js'
-export * from './dataBindingObject.js'
-export * from './extra/hudProgressBar.js'
+export * from './binding/index.js'
+
 export * from './registry/uiSystemRegistry.js'
 export * from './elements/index.js'
 export * from './properties/index.js'

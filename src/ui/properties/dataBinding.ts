@@ -1,4 +1,4 @@
-import { DataBindingObject } from '../dataBindingObject.js'
+import { DataBindingObject } from '../binding/dataBindingObject.js'
 
 export class DataBinding {
   [key: string]: unknown

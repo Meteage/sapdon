@@ -1,11 +1,11 @@
-import { HudStatePanel } from "../systems/hud/hudElement.js"
-import { Panel } from "../elements/panel.js"
-import { Image } from "../elements/image.js"
-import { StackPanel } from "../elements/stackPanel.js"
-import { Sprite } from "../properties/sprite.js"
-import { Layout } from "../properties/layout.js"
-import { Control } from "../properties/control.js"
-import { HudUISystem } from "../systems/hud/hud.js"
+import { HudStatePanel } from "./hudElement.js"
+import { Panel } from "../../elements/panel.js"
+import { Image } from "../../elements/image.js"
+import { StackPanel } from "../../elements/stackPanel.js"
+import { Sprite } from "../../properties/sprite.js"
+import { Layout } from "../../properties/layout.js"
+import { Control } from "../../properties/control.js"
+import { HudUISystem } from "./hud.js"
 
 interface ProgressBarLayer {
     color: [number, number, number]

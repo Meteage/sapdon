@@ -1,14 +1,14 @@
-import { DataBindingObject } from '../dataBindingObject.js'
-import { Grid } from '../elements/grid.js'
-import { Image } from '../elements/image.js'
-import { Label } from '../elements/label.js'
-import { Panel } from '../elements/panel.js'
-import { UIElement } from '../elements/uiElement.js'
-import { Control } from '../properties/control.js'
-import { GridProp } from '../properties/gridProp.js'
-import { Layout } from '../properties/layout.js'
-import { Sprite } from '../properties/sprite.js'
-import { Text } from '../properties/text.js'
+import { DataBindingObject } from '../../binding/dataBindingObject.js'
+import { Grid } from '../../elements/grid.js'
+import { Image } from '../../elements/image.js'
+import { Label } from '../../elements/label.js'
+import { Panel } from '../../elements/panel.js'
+import { UIElement } from '../../elements/uiElement.js'
+import { Control } from '../../properties/control.js'
+import { GridProp } from '../../properties/gridProp.js'
+import { Layout } from '../../properties/layout.js'
+import { Sprite } from '../../properties/sprite.js'
+import { Text } from '../../properties/text.js'
 import { ChestUISystem } from './chest.js'
 import {
   SLOT_CALIBRATION,
@@ -26,7 +26,7 @@ import {
   type SlotDefaults,
   type SlotSpec,
 } from './containerLayout.js'
-import { UISystem } from './system.js'
+import { UISystem } from '../system.js'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any
 

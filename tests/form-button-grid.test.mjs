@@ -13,8 +13,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { FormButtonGrid } from '../dist/ui/systems/sapdon/formButtonGrid.js'
-import { FormButton } from '../dist/ui/systems/sapdon/formButton.js'
+import { FormButtonGrid } from '../dist/ui/systems/serverForm/components/formButtonGrid.js'
+import { FormButton } from '../dist/ui/systems/serverForm/components/formButton.js'
 import { UIElement } from '../dist/ui/elements/index.js'
 
 /** 格盘 Grid 的 JSON（`build()` 返回元素本体；`serialize()` 以元素 id 为顶层键） */

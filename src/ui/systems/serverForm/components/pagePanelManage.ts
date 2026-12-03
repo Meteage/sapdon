@@ -1,5 +1,5 @@
-import { DataBindingObject } from "../../dataBindingObject.js";
-import { UIElement } from "../../elements/uiElement.js";
+import { DataBindingObject } from "../../../binding/dataBindingObject.js";
+import { UIElement } from "../../../elements/uiElement.js";
 
 /** 门控模式：`prefix` = body 以 tag 开头即命中（手册那套）；`eq` = body 与 tag 全等 */
 export type PageGateMode = "prefix" | "eq";
