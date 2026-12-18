@@ -2,6 +2,7 @@ import { Serializer, serialize } from "../../utils/index.js";
 import { AddonBlock, AddonBlockDefinition, AddonBlockDescription } from "../addon/block/block.js";
 import { AddonMenuCategory } from "../addon/menuCategory.js";
 import { BlockComponent } from "./blockComponent.js";
+import { applyComponentTransforms } from '../../components/index.js';
 
 export class BasicBlock {
     /**
@@ -75,7 +76,11 @@ export class BasicBlock {
     }
 
     registerTrait(key,value){
-        this.traits.set(key,value);
+        const transformed = applyComponentTransforms('block', { [key]: value }, {
+            kind: 'trait',
+            owner: this.identifier,
+        });
+        for (const [k, v] of Object.entries(transformed)) this.traits.set(k, v);
         return this;
     }
 
@@ -104,7 +109,11 @@ export class BasicBlock {
         if (!componentMap || !(componentMap instanceof Map)) {
             throw new Error("componentMap is required and must be a Map");
         }
-        for (const [key, value] of componentMap.entries()) {
+        const transformed = applyComponentTransforms('block', componentMap, {
+            kind: 'components',
+            owner: this.identifier,
+        });
+        for (const [key, value] of transformed.entries()) {
             this.components.set(key, value);
         }
         return this;
@@ -134,9 +143,13 @@ export class BasicBlock {
         if (!component) {
             throw new Error("component is required");
         }
+        const ctx = { kind: 'permutation', owner: this.identifier, name: condition };
+        const transformed = component instanceof Map
+            ? Object.fromEntries(applyComponentTransforms('block', component, ctx))
+            : applyComponentTransforms('block', component, ctx);
         this.permutations.push({
             condition: condition,
-            components: component instanceof Map ? Object.fromEntries(component) : component
+            components: transformed
         });
         return this;
     }

@@ -20,6 +20,7 @@
 | 一份自己搭的 JSON UI 文件（含表单路由） | [自定义 UI 教程](./tutorials/custom-ui.md) |
 | 游戏内带分类和翻页的手册 | [手册专题](../guidebook.md) |
 | 让物品的图标显示出来 | [加贴图](./guides/textures.md) |
+| 换成自己的组件实现（兼容网易组件） | [替换默认组件](./guides/components.md) |
 | 让方块响应交互或按 tick 工作 | [让脚本跑起来](./guides/scripts.md) |
 | 打一个 `.mcaddon` 发给别人 | [打包与分发](./guides/packaging.md) |
 

@@ -4,6 +4,7 @@ import { AddonItem, AddonItemDefinition, AddonItemDescription } from "../addon/i
 import { AddonMenuCategory } from "../addon/menuCategory.js";
 import { Serializer, serialize } from "../../utils/index.js"
 import { ItemCategory, type ItemOptions, type ItemComponentMap } from "./types.js";
+import { applyComponentTransforms } from '../../components/index.js'
 
 export class Item {
     identifier: string;
@@ -94,7 +95,11 @@ export class Item {
         if (!componentMap || !(componentMap instanceof Map)) {
             throw new Error("componentMap 为必填项，且必须是 Map");
         }
-        for (const [key, value] of componentMap.entries()) {
+        const transformed = applyComponentTransforms('item', componentMap, {
+            kind: 'components',
+            owner: this.identifier,
+        })
+        for (const [key, value] of transformed.entries()) {
             this.components.set(key, value);
         }
         return this;

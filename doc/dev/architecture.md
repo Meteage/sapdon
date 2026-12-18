@@ -41,12 +41,17 @@ Sapdon 是一个面向 Minecraft Bedrock 版 Addon 开发的 Node.js 工具链�
         ▲            ▲              ▲              ▲
         │            │              │              │
   @sapdon/core   @sapdon/ui    @sapdon/cli   @sapdon/runtime
+        │
+        ▼
+ @sapdon/components
+  vanilla 组件工厂 + 可替换门面 / 注册表
 ```
 
 **职责边界**
 
 | 包 | 阶段 | 负责 | 明确不负责 |
 |---|---|---|---|
+| `@sapdon/components` | 构建期 | 方块/物品/实体/生物群系组件实现（vanilla）、可替换门面与注册表 | addon DTO、写盘 |
 | `@sapdon/core` | 构建期 | addon DTO/API、`resolveBuild()`（图集 / 组件脚本 / 索引）、注册表客户端 | 写盘、目录映射、打包 |
 | `@sapdon/ui` | 构建期 | JSON UI 对象模型、`SapdonFormUI` / 手册 / 容器 / HUD | 文件输出 |
 | `@sapdon/cli` | 构建期（Node） | 命令、dev server、协议落盘、manifest、同步、pack | addon 语义（图集/索引等） |
@@ -56,8 +61,8 @@ Sapdon 是一个面向 Minecraft Bedrock 版 Addon 开发的 Node.js 工具链�
 **三条硬约束**
 
 1. `core` / `ui` 不 import `cli`；`cli` 不 import `core` / `ui`。
-2. `ui` 不 import `core`，`core` 也不 import `ui`（v4 起完全解耦，UI 一律从 `@sapdon/ui` 导入）。
-3. `core` / `ui` 的 bundle 不内联 `utils`（保留 `../utils/index.js` 同级引用），否则注册表与序列化器会变成两份状态。
+2. `ui` 不 import `core`，`core` 也不 import `ui`（v4 起完全解耦，UI 一律从 `@sapdon/ui` 导入）；`components` 不 import `core`（依赖方向只能是 core → components）。
+3. `core` / `ui` 的 bundle 不内联 `utils`（保留 `../utils/index.js` 同级引用），`core` 也不内联 `components`（保留 `../components/index.js`），否则注册表与序列化器会变成两份状态（组件注册表额外用 `globalThis[Symbol.for('sapdon.components.registry')]` 兜底共享）。
 
 ---
 
@@ -67,6 +72,7 @@ Sapdon 是一个面向 Minecraft Bedrock 版 Addon 开发的 Node.js 工具链�
 sapdon/
 ├── src/
 │   ├── cli/           # CLI 应用：命令、构建管道、开发服务器、热更新
+│   ├── components/    # 组件库：四族 vanilla 组件工厂 + 可替换门面 / 注册表（@sapdon/components）
 │   ├── core/          # 核心库：DTO 定义、业务逻辑 API、工厂/注册层、构建解析
 │   ├── ui/            # UI 库：JSON UI 对象模型与各类界面系统（发布为 @sapdon/ui）
 │   ├── oc/            # OC 运行时：ECS 游戏框架（运行时，用于 Script API）
@@ -74,6 +80,7 @@ sapdon/
 │   └── utils/         # 通用工具：序列化系统、类型、缓存
 ├── prod/              # 构建产物（发布到 npm）
 │   ├── cli/           # CLI 入口 (start.js, index.js)
+│   ├── components/    # 组件库（@sapdon/components）
 │   ├── core/          # 核心库
 │   ├── ui/            # UI 库（@sapdon/ui）
 │   ├── oc/            # OC 运行时（@sapdon/runtime）
@@ -87,6 +94,7 @@ sapdon/
 
 | 包名 | 源文件 | 产物 |
 |------|--------|------|
+| `@sapdon/components` | `src/components/index.ts` | `prod/components/index.js` |
 | `@sapdon/core` | `src/core/index.js` | `prod/core/index.js` |
 | `@sapdon/ui` | `src/ui/index.ts` | `prod/ui/index.js` |
 | `@sapdon/cli` | `src/cli/index.js` | `prod/cli/index.js` |
@@ -95,10 +103,12 @@ sapdon/
 
 `sapdon` CLI 二进制入口: `prod/cli/start.js`（`package.json` 中 `bin` 字段指定）。
 
-**跨包引用**：`prod/core` 与 `prod/ui` **不**把 `@sapdon/utils` / `@sapdon/ui` 打进自己的 bundle，
-而是保留同级相对路径（`../utils/index.js`、`../ui/index.js`）。安装后它们正好解析到
-`node_modules/@sapdon/{utils,ui}/index.js`，因此 core / ui / utils 共享**同一个**注册表与序列化实例。
-⚠️ 两个包各打一份 utils 会让 UI 注册的条目在 `registry.submit()` 里不可见（模块级状态各一份）。
+**跨包引用**：`prod/core` 与 `prod/ui` **不**把 `@sapdon/utils` / `@sapdon/ui` / `@sapdon/components` 打进自己的 bundle，
+而是保留同级相对路径（`../utils/index.js`、`../ui/index.js`、`../components/index.js`）。安装后它们正好解析到
+`node_modules/@sapdon/{utils,ui,components}/index.js`，因此 core / ui / components / utils 共享**同一个**注册表与序列化实例。
+⚠️ 两个包各打一份 utils 会让 UI 注册的条目在 `registry.submit()` 里不可见（模块级状态各一份）；
+组件注册表另有 `globalThis[Symbol.for('sapdon.components.registry')]` 共享兜底，用户自带的适配包即使另带一份
+`@sapdon/components` 副本也能作用到同一状态。
 
 ---
 

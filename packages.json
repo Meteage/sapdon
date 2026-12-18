@@ -12,6 +12,17 @@
             "publish": true
         },
         {
+            "name": "@sapdon/components",
+            "dir": "components",
+            "target": "components",
+            "sources": ["components"],
+            "sourceEntry": "index.ts",
+            "dependencies": [],
+            "bundle": true,
+            "lib": true,
+            "publish": true
+        },
+        {
             "name": "@sapdon/ui",
             "dir": "ui",
             "target": "ui",
@@ -28,7 +39,7 @@
             "target": "core",
             "sources": ["core"],
             "sourceEntry": "index.js",
-            "dependencies": ["@sapdon/utils"],
+            "dependencies": ["@sapdon/utils", "@sapdon/components"],
             "bundle": true,
             "lib": true,
             "publish": true

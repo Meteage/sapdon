@@ -31,6 +31,7 @@ export interface LibPackageSpec {
  */
 export const LIB_PACKAGES: LibPackageSpec[] = [
     { name: '@sapdon/utils', target: 'utils', sources: ['utils'] },
+    { name: '@sapdon/components', target: 'components', sources: ['components'] },
     { name: '@sapdon/core', target: 'core', sources: ['core'] },
     { name: '@sapdon/ui', target: 'ui', sources: ['ui'] },
     { name: '@sapdon/cli', target: 'cli', sources: ['cli'] },

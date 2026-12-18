@@ -1,5 +1,6 @@
 import { AddonEntity, AddonEntityDefinition, AddonEntityDescription } from "../addon/entity/entity.js";
 import { Serializer, serialize } from "../../utils/index.js"
+import { applyComponentTransforms } from '../../components/index.js'
 
 export class BasicEntity {
     static entities = new Map()
@@ -39,8 +40,19 @@ export class BasicEntity {
 
         // 初始化 components、component_groups 和 events，确保 data 中的值为对象
         this.properties = data?.description?.properties ?? {};
-        this.components = new Map(Object.entries(data.components ?? {}));
-        this.component_groups = new Map(Object.entries(data.component_groups ?? {}));
+        this.components = applyComponentTransforms(
+            'entity',
+            new Map(Object.entries(data.components ?? {})),
+            { kind: 'components', owner: this.identifier }
+        );
+        this.component_groups = new Map(Object.entries(data.component_groups ?? {}).map(([groupName, groupComponents]) => [
+            groupName,
+            applyComponentTransforms('entity', groupComponents ?? {}, {
+                kind: 'component_group',
+                owner: this.identifier,
+                name: groupName,
+            }),
+        ]));
         this.events = new Map(Object.entries(data.events ?? {}));
         BasicEntity.entities.set(this.identifier, this)
     }
@@ -115,7 +127,12 @@ export class BasicEntity {
         if (!(componentMap instanceof Map)) {
             throw new Error("componentMap must be an instance of Map.");
         }
-        this.component_groups.set(name, componentMap);
+        const transformed = applyComponentTransforms('entity', componentMap, {
+            kind: 'component_group',
+            owner: this.identifier,
+            name,
+        });
+        this.component_groups.set(name, transformed);
         return this;
     }
 
@@ -148,7 +165,11 @@ export class BasicEntity {
             throw new Error("componentMap must be an instance of Map.");
         }
 
-        for (const [key, value] of componentMap) {
+        const transformed = applyComponentTransforms('entity', componentMap, {
+            kind: 'components',
+            owner: this.identifier,
+        });
+        for (const [key, value] of transformed) {
             this.components.set(key, value);
         }
         return this; // 支持链式调用

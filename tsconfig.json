@@ -19,6 +19,9 @@
             "@sapdon/core/*": [
                 "./src/core/*"
             ],
+            "@sapdon/components/*": [
+                "./src/components/*"
+            ],
             "@sapdon/ui/*": [
                 "./src/ui/*"
             ],

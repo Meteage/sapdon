@@ -263,6 +263,31 @@ Minecraft Bedrock Addon 开发框架，提供类型安全的 TypeScript API，�
 
 ---
 
+## 组件抽离：`@sapdon/components`（2026-12 新增）
+
+- 四个组件类（`BlockComponent` / `ItemComponent` / `EntityComponent` / `BiomeComponent`）的原版实现已从 `src/core/**` 迁到 **`src/components/vanilla/`**，作为独立包 **`@sapdon/components`** 发布（`packages.json` 新增条目；`@sapdon/core` 依赖它）。旧文件路径（`src/core/block/blockComponent.js`、`src/core/item/itemComponents.ts`、`src/core/entity/componets/entityComponet.js`、`src/core/biome/biomeComponent.js`）保留为一行 re-export shim —— 旧深路径 import 仍可用，且与 components 导出的门面是**同一个 const**。
+- `@sapdon/components` 导出的四个类名是**实时分派门面**（Proxy）：每次调用按「单方法覆盖 → 整族 provider → vanilla」解析。core 内部默认组件（`BasicBlock` / `Block` / `TileBlock` / `Item` / `Food` / `Armor` 等）都通过门面调用，所以用户覆盖对框架默认组件同样生效。
+- 替换 API（`src/components/registry.ts`，`@sapdon/core` 也显式 re-export）：
+
+  | API | 说明 |
+  |---|---|
+  | `setComponentProviders({ block?, item?, entity?, biome? })` | 整族替换；只写要换的方法，缺的回落 vanilla；**会清掉该族此前的单方法覆盖**；未知族/非函数抛错 |
+  | `overrideComponent(family, method, impl)` | 单方法覆盖；未知族 / 未知方法 / 非函数抛错 |
+  | `defineComponentProvider(family, partial)` | 以 vanilla 为底的部分覆盖实现（可直接调用，也可传给 `setComponentProviders`）；允许附带额外方法并保留其类型 |
+  | `resetComponentProviders()` | 清空所有整族 provider 与单方法覆盖（不动 transform 钩子） |
+  | `registerComponentTransform(family, fn)` / `clearComponentTransforms(family?)` / `applyComponentTransforms(family, map\|obj, ctx)` | 组件 Map 变换钩子：`fn(map, ctx)` 返回新 Map / 键值对；`null\|undefined` = 不改。`ctx.kind` = `components` / `permutation` / `trait` / `component_group`（另有 `owner`、`name`）。**无钩子时原样返回入参**（默认产物不变） |
+  | `VanillaBlockComponent` / `VanillaItemComponent` / `VanillaEntityComponent` / `VanillaBiomeComponent` | 原版实现，适配包可委托 |
+  | `NeteaseItemComponent`（`src/components/netease/item.ts`，`@sapdon/core` 也 re-export） | 网易物品接口（按官方文档「物品组件速查」）：通用 `setAllowOffhand` / `setCooldown` / `setCustomTips` / `setEnchantMaterial` / `setFireResistant` / `setFuel` / `setCompostable`（值为 0..100 整数）/ `setShowInHand` / `setRenderOffsets` / `setInitialUserData`；特殊类型 `setWeapon` / `setArmor` / `setEgg` / `setRangedWeapon` / `setBucket` / `setShield` / `setProjectileItem`（`netease:projectile`，与 vanilla `setProjectile` 区分）/ `setChargeable` / `setFishingHook`；资源包 `setFrameAnimation` / `setFrameAnimInScene` |
+  | `NeteaseBlockComponent`（`src/components/netease/block.ts`，同上） | 网易方块接口（按官方文档「方块组件速查」及特殊方块页）：`setAabb` / `setFaceDirectional` / `setFuel` / `setRenderLayer` / `setSolid` / `setPathable` / `setTier` / `setNeteaseBlockEntity`（`netease:block_entity`，与 vanilla `setBlockEntity` 区分）/ `setRandomTick` / `setRedstoneProperty` / `setNeighborChangedSendToScript` / `setFireResistant` / `setConnection` / `setBlockProperties` / `setOnStandOn` / `setOnStepOn` / `setOnStepOff` / `setOnBeforeFallOn` / `setOnAfterFallOn` / `setOnEntityInside` / `setCustomTips`（`netease:custom_tips`）/ `setListenBlockRemove` / `setMayPlaceOn` / `setBlockContainer` / `setRedstone` / `setWaterDestory` / `setWaterOnly` / `setWaterSource` / `setWaterFlowSource` / `setSnowRecoverAble` / `setCanBuiltOver` / `setBlockCraftingTable` / `setMobSpawner` / `setPortal` / `setTransform` / `setLiquid` / `setFall`。`setBlockContainer`：`screen_name` 须 `namespace.screenName`、`container_size` 1..108、`custom_description` 可选、`hopper` 可选；`custom_item_type` / `base_block` 属 description 字段（由文件层 resolver 补） |
+
+- transform 钩子调用点：`BasicBlock.addComponent` / `addPermutation` / `registerTrait`、`Item.addComponent`、`BasicEntity` 构造参数（`data.components` / `data.component_groups`）与 `addComponent` / `addComponentGroup`、`Biome.addComponent`。用于统一改写/丢弃**不走组件工厂的硬编码组件**（如 `TileBlock` 的 `TileBehData`、`minecraft:block_sensor`、placement trait、`minecraft:collision_box` → `netease:aabb`）。`TileBehData.events` 尚未过钩子。
+- 注册表状态挂在 `globalThis[Symbol.for('sapdon.components.registry')]`，不是模块级变量：用户自己的适配包（如网易组件包）即使因 npm 未去重而另带一份 `@sapdon/components` 副本，`setComponentProviders` 仍作用到 core 用的同一门面。
+- 第三方组件包形态：依赖 `@sapdon/components`，导出 `defineComponentProvider(...)` 与 `install*()`（内部调 `setComponentProviders` / `overrideComponent` / `registerComponentTransform`）；项目在 `main.ts` 顶部调用 `install*()`（**必须在创建方块/物品之前**）。包名含 `@sapdon/` 会被 `src/cli/build.js` 的 `rollupIgnores` 当 external（从项目 `node_modules` 解析），其他包名会被 rollup 打进 main 临时产物，两种都能用；建议发布编译后的 ESM/CJS + `.d.ts`。
+- 判据：`node tests/components-registry.test.mjs`（14 条：默认与 vanilla 一致、shim 同一 const、单方法覆盖作用于 core 默认组件、整族替换、transform 覆盖硬编码组件、校验/恢复、网易接口）、`node tests/netease-components.test.mjs`（6 组：网易物品/方块全部 `netease:*` 组件的输出与校验）。默认产物不变由 `tests/item.test.mjs`、`tests/block-api.test.mjs` 的 golden 兜底。
+- 用户指南：`doc/user/guides/components.md`。文件层差异（网易目录 / `format_version` / `base_block`）的轻量做法也在该文第 4 节：适配包用现有 `addPacketResolver` 改写序列化后的注册项并 `consumed` 原条目，不新增包/命令/入口；回归用例 `tests/netease-adapter.test.mjs`（替换全局 `fetch` 断言 BuildPacket）。
+
+---
+
 ## 可视化 UI 编辑器（`tools/designer/`，2026-09 新增）
 
 **一句话**：Qt Designer 范式（控件箱 / 画布 / 对象树 / 属性面板 / `uic` 式产物预览 / 编译期诊断）的 sapdon UI 可视化编辑器；**零依赖**（原生 ESM + 原生 DOM，不引 vite —— 本仓库没有 vite 且受限环境装不了），产物是 **sapdon TS 代码**（不是 JSON UI）。

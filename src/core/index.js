@@ -16,6 +16,22 @@ export * from './item/index.js'
 // v4：UI 独立为 @sapdon/ui，core 不再 re-export。
 // 迁移：`import { Label, SapdonFormUI, ... } from '@sapdon/core'` → `from '@sapdon/ui'`。
 export * from './texture.js'
+export {
+    setComponentProviders,
+    overrideComponent,
+    resetComponentProviders,
+    defineComponentProvider,
+    registerComponentTransform,
+    clearComponentTransforms,
+    applyComponentTransforms,
+    COMPONENT_FAMILIES,
+    VanillaBlockComponent,
+    VanillaItemComponent,
+    VanillaEntityComponent,
+    VanillaBiomeComponent,
+    NeteaseBlockComponent,
+    NeteaseItemComponent,
+} from '../components/index.js'
 export * from '../utils/index.js'
 // `GRegistry` 同时导出：框架没有专属工厂的数据（`loot_tables` / `trading` / `dialogue` …）
 // 用它落一份原始 JSON。`register(name, root, path, data)`：`root` = `"behavior" | "resource"`，
