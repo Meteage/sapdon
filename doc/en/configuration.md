@@ -119,6 +119,7 @@ The first build appends two UUIDs and writes them back:
 | `min_engine_version` | Players below this version cannot load the pack |
 | `description` | `header.description` |
 | `bp` / `rp` | Pack UUIDs, auto-generated on first build |
+| `platform` | Set to `"netease"` for a NetEase pack: BP/RP manifests omit the `script` module, JS script bundling is skipped, and `buildOptions.netease.scripts` (default `scripts`) is copied into BP as `scriptsOutput` (default `<projectName>_Script`), along with `modconfigs/` and `netease_recipes/` |
 
 ### UUID rules
 

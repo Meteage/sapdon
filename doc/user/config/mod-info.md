@@ -39,6 +39,7 @@
 | `description` | string | 是 | 模组描述，写入 manifest 的 `header.description` |
 | `bp` | string(uuid) | 否 | 行为包 UUID，首次构建时自动生成并写回 |
 | `rp` | string(uuid) | 否 | 资源包 UUID，首次构建时自动生成并写回 |
+| `platform` | string | 否 | 填 `"netease"` 表示网易模组：BP/RP manifest 不写 `script` 模块、跳过 JS 脚本打包；按 `build.config` 的 `buildOptions.netease.scripts`（默认 `scripts`）复制到 BP 的 `scriptsOutput`（默认 `<projectName>_Script`），并复制 `modconfigs/`、`netease_recipes/` |
 
 ### version 格式
 

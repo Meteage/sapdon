@@ -1,7 +1,11 @@
 # 发布清单（4.x，多包）
 
-发布顺序固定为：**utils → ui → core → runtime → 根包 `sapdon`**。
-根包 `package.json` 的 `dependencies` 指向这四个包；子包没上架前发根包，用户安装会解析失败。
+发布顺序固定为：**utils → components → ui → core → runtime → 根包 `sapdon`**（以 `packages.json` 为准）。
+根包 `package.json` 的 `dependencies` 指向这五个包；子包没上架前发根包，用户安装会解析失败。
+
+**版本号相互独立**：只有源码发生改动的包才升版本，未涉及的子包保持原版本，不要跟着根包一起抬版本号。
+子包版本以 `packages.json` 的 `version` 为准，根 `package.json` 的 `@sapdon/*` 依赖必须指向各子包各自版本；
+根包 `sapdon` 的版本可以独立于子包版本（例如本次只改了 CLI：根包 4.1.1，五个子包保持 4.1.0）。
 
 ---
 
@@ -26,14 +30,17 @@ npm run build
 npm run pub:packages:dry
 ```
 
-dry-run 应该看到 4 个包：
+dry-run 应该看到 5 个包（`publish: true` 的包）：
 
 | 包 | 版本 | 约体积 |
 |---|---|---|
-| `@sapdon/utils` | 4.0.0 | 9.7 kB |
-| `@sapdon/ui` | 4.0.0 | 41.4 kB |
-| `@sapdon/core` | 4.0.0 | 162.9 kB |
-| `@sapdon/runtime` | 4.0.0 | 31.9 kB |
+| `@sapdon/utils` | 4.1.0 | 9.7 kB |
+| `@sapdon/components` | 4.1.0 | ~40 kB |
+| `@sapdon/ui` | 4.1.0 | 41.4 kB |
+| `@sapdon/core` | 4.1.0 | ~190 kB |
+| `@sapdon/runtime` | 4.1.0 | 31.9 kB |
+
+根包 `sapdon` 当前发布版本为 `4.1.1`（只改了 CLI；五个子包源码未变，保持 4.1.0 不重发）。
 
 每个包只应包含 `index.js` / `index.d.ts` / `package.json` 三个文件。
 
@@ -55,17 +62,18 @@ npm run pub
 ```
 
 等价于 `npm run build && npm publish`。根包会带上 `prod/**`（含 `prod/cli` 与 `prod/templates`），
-并把四个子包声明为依赖。
+并把五个子包声明为依赖。
 
 ## 4. 发布后验证
 
 ```bash
-npm view @sapdon/utils version    # 4.0.0
-npm view @sapdon/ui version       # 4.0.0
-npm view @sapdon/core version     # 4.0.0
-npm view @sapdon/runtime version  # 4.0.0
-npm view sapdon version           # 4.0.0
-npm view sapdon dependencies      # 四个 @sapdon/* 都应是 4.0.0
+npm view @sapdon/utils version      # 4.1.0
+npm view @sapdon/components version # 4.1.0
+npm view @sapdon/ui version         # 4.1.0
+npm view @sapdon/core version       # 4.1.0
+npm view @sapdon/runtime version    # 4.1.0
+npm view sapdon version             # 4.1.1
+npm view sapdon dependencies        # 五个 @sapdon/* 都应是各自当前版本（4.1.0）
 ```
 
 再做一次真实安装冒烟（临时目录）：
@@ -73,16 +81,16 @@ npm view sapdon dependencies      # 四个 @sapdon/* 都应是 4.0.0
 ```bash
 mkdir /tmp/sapdon-smoke && cd /tmp/sapdon-smoke
 npm init -y
-npm i -D sapdon@4.0.0
+npm i -D sapdon@4.1.1
 node -e "import('@sapdon/core').then(m=>console.log(typeof m.ItemAPI))"
 node -e "import('@sapdon/ui').then(m=>console.log(typeof m.SapdonFormUI))"
 ```
 
 ## 5. 收尾
 
-- 确认 git tag `v4.0.0` 指向发布提交；
+- 确认 git tag `v4.1.1` 指向发布提交；
 - 若有改动，重新 `npm run build` 后再发（`prod/` 不随源码自动更新）；
-- 72 小时内可 `npm unpublish <pkg>@4.0.0` 撤回（超过后只能发新版本）。
+- 72 小时内可 `npm unpublish <pkg>@<版本>` 撤回（超过后只能发新版本）；只撤回本次实际发布的包/版本。
 
 ---
 
@@ -99,7 +107,7 @@ node -e "import('@sapdon/ui').then(m=>console.log(typeof m.SapdonFormUI))"
 ### 为什么 scoped 包失败是 404 而不是 403
 
 npm 对 `@scope/name` 在**scope 不存在**或**当前 token 没有该 scope 的写权限**时统一返回 `404 Not Found - PUT ...`，
-不能用 403 来区分。看到 `@sapdon/utils@4.0.0 could not be found or you do not have permission` 时，按下面顺序排查：
+不能用 403 来区分。看到 `@sapdon/utils@4.1.0 could not be found or you do not have permission` 时，按下面顺序排查：
 
 1. 浏览器打开 `https://www.npmjs.com/org/sapdon`：
    - 是你能管理的组织 → 进第 2 步；

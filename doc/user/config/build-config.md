@@ -24,6 +24,10 @@
     "resource": {
       "path": "res/",                     // 资源文件目录
       "resourceHints": true               // 是否生成资源提示文件
+    },
+    "netease": {                          // 仅 mod.info 的 platform === "netease" 时生效
+      "scripts": "scripts",               // Python ModSDK 脚本源目录（默认 scripts）
+      "scriptsOutput": "synthage_Script"  // 复制到 BP 下的目录名（默认 <projectName>_Script）
     }
   },
   "versionType": "release"                // "release" | "beta"
@@ -120,6 +124,13 @@
 ### resource
 - `path` — 资源文件夹路径，内容会复制到 RP 根目录
 - `resourceHints` — 设为 `true` 时生成 `res.hint.ts`，提供类型安全的资源引用
+
+### netease
+仅 `mod.info` 的 `"platform": "netease"` 时生效：
+
+- `scripts` — 网易 Python ModSDK 脚本源目录，默认 `scripts`
+- `scriptsOutput` — 复制到 `dev/<projectName>_BP/<scriptsOutput>/` 的目标目录名，默认 `<projectName>_Script`
+- 同时会把项目根目录的 `modconfigs/`、`netease_recipes/`（存在时）复制进 BP
 
 ### versionType
 

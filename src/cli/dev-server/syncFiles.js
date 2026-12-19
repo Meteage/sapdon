@@ -245,11 +245,14 @@ export async function writeLib(projectPath, options = {}) {
             continue
         }
         fs.cpSync(item.src, item.dest, { recursive: true, force: true });
-        // 保留源包声明的 dependencies（core → ui/utils），否则拷贝后的包在
+        // 保留源包声明的 version / dependencies（core → ui/utils），否则拷贝后的包在
         // `npm i` / `npm ci` 眼里是不完整声明；运行时解析本身靠目录是否存在。
+        // 版本取源包自己的 package.json，不能用根包版本覆盖（子包版本相互独立）。
+        let sourceVersion
         let sourceDependencies
         try {
             const sourcePkg = JSON.parse(fs.readFileSync(path.join(item.src, 'package.json'), 'utf-8'))
+            sourceVersion = sourcePkg.version
             sourceDependencies = sourcePkg.dependencies
         } catch { /* 测试夹具 / 旧产物没有 package.json */ }
 
@@ -258,7 +261,7 @@ export async function writeLib(projectPath, options = {}) {
             type: 'module',
             main: 'index.js',
             types: 'index.d.ts',
-            version: packageJson.version,
+            version: sourceVersion ?? packageJson.version,
         }
         if (sourceDependencies) targetPkg.dependencies = sourceDependencies
 

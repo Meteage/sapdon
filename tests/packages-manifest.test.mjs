@@ -40,3 +40,14 @@ test('每个包都有 src/<dir>/<sourceEntry>', () => {
         assert.ok(fs.existsSync(entry), `${pkg.name} 缺入口：src/${pkg.dir}/${pkg.sourceEntry}`)
     }
 })
+
+test('子包版本独立声明，根 package.json 的 @sapdon/* 依赖指向各子包自己的版本', () => {
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'))
+    for (const pkg of manifest.packages) {
+        assert.ok(typeof pkg.version === 'string' && pkg.version.length > 0, `${pkg.name} 缺少 version`)
+        if (pkg.publish) {
+            assert.equal(rootPkg.dependencies?.[pkg.name], pkg.version,
+                `根 package.json 的 ${pkg.name} 依赖应等于 packages.json 中的版本 ${pkg.version}`)
+        }
+    }
+})

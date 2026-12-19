@@ -45,6 +45,41 @@ const rollupIgnores = [
     '@minecraft/',
 ]
 
+// 网易模组（`mod.info` 的 `platform: "netease"`）：Python ModSDK 脚本与配置直接放进 BP，
+// 不再生成国际版 ScriptAPI 的 `script` 模块。
+// 脚本源目录取 `build.config.buildOptions.netease.scripts`（默认 `scripts`），
+// 输出目录取 `buildOptions.netease.scriptsOutput`（默认 `<projectName>_Script`）。
+function syncNeteaseBehaviorFiles(projectPath, buildBehDirPath, projectName, neteaseConfig = {}) {
+    const scriptsSource = neteaseConfig.scripts ?? 'scripts'
+    const scriptsOutput = neteaseConfig.scriptsOutput ?? `${projectName}_Script`
+    const dirs = [
+        [scriptsSource, scriptsOutput],
+        ['modconfigs', 'modconfigs'],
+        ['netease_recipes', 'netease_recipes'],
+    ]
+    for (const [sourceDir, outputDir] of dirs) {
+        const src = path.join(projectPath, sourceDir)
+        if (!fs.existsSync(src)) continue
+        fs.cpSync(
+            src,
+            path.join(buildBehDirPath, outputDir),
+            { recursive: true, force: true }
+        )
+    }
+}
+
+function removeBundledScripts(buildBehDirPath, scriptOutput) {
+    if (!scriptOutput) return
+    const target = path.join(buildBehDirPath, scriptOutput)
+    for (const file of [target, `${target}.map`]) {
+        fs.rmSync(file, { force: true })
+    }
+    const dir = path.dirname(target)
+    if (fs.existsSync(dir) && fs.readdirSync(dir).length === 0) {
+        fs.rmdirSync(dir)
+    }
+}
+
 // 放在模块级：`submit` handler 只注册一次（HMR 复用），每次构建刷新它读到的上下文
 let activeBuildContext = null
 let activeWriteOptions = null
@@ -290,6 +325,7 @@ export const buildProject = async (projectPath, projectName) => {
     //读取mod.info文件
     const modInfoPath = path.join(projectPath, "mod.info")
     const modInfo = JSON.parse(readFile(modInfoPath))
+    const isNetease = modInfo.platform === "netease"
     const min_engine_version = versionStringToArray(modInfo.min_engine_version)
 
     const buildDirPath = path.join(projectPath, buildConfig.buildOptions.buildDir)
@@ -316,7 +352,7 @@ export const buildProject = async (projectPath, projectName) => {
                     min_engine_version: min_engine_version,
                 },
                 dependencies,
-                buildConfig.buildOptions.scriptOutput,
+                isNetease ? null : buildConfig.buildOptions.scriptOutput,
                 uuids.bp,
                 uuids.rp,
                 versionArray
@@ -330,7 +366,7 @@ export const buildProject = async (projectPath, projectName) => {
                     min_engine_version: min_engine_version,
                 },
                 [],
-                uuids.bp,
+                isNetease ? null : uuids.bp,
                 uuids.rp,
                 versionArray
             )
@@ -355,6 +391,16 @@ export const buildProject = async (projectPath, projectName) => {
         const resource = buildConfig.buildOptions.resource
         const sourcePath = path.join(projectPath, resource.path)
         syncResourceFiles(projectPath, projectName, sourcePath, buildResDirPath)
+
+        if (isNetease) {
+            syncNeteaseBehaviorFiles(
+                projectPath,
+                buildBehDirPath,
+                projectName,
+                buildConfig.buildOptions.netease
+            )
+            removeBundledScripts(buildBehDirPath, buildConfig.buildOptions.scriptOutput)
+        }
 
         // 在客户端启动前启动服务器
         startDevServer()
@@ -382,8 +428,10 @@ export const buildProject = async (projectPath, projectName) => {
 
     // buildEntry (有可能生成ts或js文件, 所以需要先编译)
     await runScript(absoluteModPath, activeBuildContext)
-    // scriptEntry
-    await bundleScripts(buildConfig.buildOptions.useJs)
+    // scriptEntry（网易模组使用 Python ModSDK 脚本，不走国际版 JS/ScriptAPI 打包）
+    if (!isNetease) {
+        await bundleScripts(buildConfig.buildOptions.useJs)
+    }
     await syncDevFilesServer(projectPath, projectName)
 
     // 默认构建完成后自动退出；设置 keepServer: true 则保持开发服务器常开（配合 useHMR 使用）
@@ -419,13 +467,17 @@ const generateBehManifest = (name, description, version, options = {}, dependenc
         generateUUID(),
         versionArray
     )
-    const script_module = new AddonManifestModule(
-        "脚本模块",
-        "script",
-        generateUUID(),
-        versionArray
-    )
-    if (entry) { script_module.entry = entry }
+    const modules = [module]
+    if (entry) {
+        const script_module = new AddonManifestModule(
+            "脚本模块",
+            "script",
+            generateUUID(),
+            versionArray
+        )
+        script_module.entry = entry
+        modules.push(script_module)
+    }
 
     const metadata = new AddonManifestMetadata(
         ["@sapdon"],
@@ -440,7 +492,7 @@ const generateBehManifest = (name, description, version, options = {}, dependenc
     const manifest = new AddonManifest(
         2,//格式版本
         header,
-        [module, script_module],
+        modules,
         [
             ...dependencies,
             { uuid: rpUuid, version: versionArray }
@@ -483,7 +535,7 @@ const generateResManifest = (name, description, version, options = {}, dependenc
         [module],
         [
             ...dependencies,
-            { uuid: bpUuid, version: versionArray }
+            ...(bpUuid ? [{ uuid: bpUuid, version: versionArray }] : [])
         ],
         null,
         metadata

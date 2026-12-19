@@ -18,22 +18,27 @@ async function copyTemplates() {
 }
 
 // 更好的错误处理，包含更多上下文信息
-// 给 prod 下的每个子包写 package.json（版本与根包锁步）。
+// 给 prod 下的每个子包写 package.json。
+// 子包版本以 `packages.json` 的 `version` 为准（缺省才回落根包版本），
+// 子包依赖也指向被依赖子包自己的版本，不跟随根包版本。
 // `sapdon lib` 在同步时也会重写，但发布 tar 包里不能缺这些文件。
 async function writePackageJsons() {
   const pkg = JSON.parse(await fs.readFile(path.join(__dirname, '../package.json'), 'utf8'))
   const manifest = JSON.parse(await fs.readFile(path.join(__dirname, '../packages.json'), 'utf8'))
+  const versionByName = new Map(
+    manifest.packages.map((item) => [item.name, item.version ?? pkg.version])
+  )
 
   for (const item of manifest.packages) {
     const dependencies = Object.fromEntries(
-      (item.dependencies ?? []).map((name) => [name, pkg.version])
+      (item.dependencies ?? []).map((name) => [name, versionByName.get(name) ?? pkg.version])
     )
     const entry = {
       name: item.name,
       type: 'module',
       main: 'index.js',
       types: 'index.d.ts',
-      version: pkg.version,
+      version: item.version ?? pkg.version,
     }
     if (Object.keys(dependencies).length > 0) entry.dependencies = dependencies
 

@@ -23,6 +23,9 @@ Minecraft Bedrock Addon 开发框架，提供类型安全的 TypeScript API，�
 2. 修改后 `npm run build` 重建 `prod/`
 3. 在示例项目中通过 `npm i`（触发 `postinstall` → `sapdon lib`）或手动 `sapdon lib` 同步新库
 4. 然后用 `sapdon compile` / `npm run build` 验证
+5. **包版本号相互独立**：`sapdon` 根包版本与 `@sapdon/*` 子包版本不绑定；只有源码发生改动的包才升版本，未涉及的子包保持原版本，禁止跟着根包一起抬版本号。
+   - 子包版本以 `packages.json` 的 `version` 为准；根 `package.json` 的 `@sapdon/*` 依赖必须指向各子包各自版本。
+   - `scripts/build.cjs` 的 `writePackageJsons` 与 `sapdon lib`（`writeLib`）必须保留各子包自己的版本号（子包依赖也取被依赖子包的版本），不能统一覆盖成根包版本。
 
 ## ★ 文档分层：接口 JSDoc / 坑清单 / README 各写什么（2026-09-12 立，**强制**）
 

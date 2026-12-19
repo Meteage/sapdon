@@ -1,6 +1,6 @@
 {
     "name": "sapdon",
-    "version": "4.1.0",
+    "version": "4.1.1",
     "scripts": {
         "build": "node scripts/build.cjs",
         "test": "tsc && tsc-alias && node --test \"tests/*.test.mjs\"",
@@ -34,10 +34,11 @@
         "tsc-alias": "^1.8.13"
     },
     "dependencies": {
-        "@sapdon/core": "4.0.0",
-        "@sapdon/runtime": "4.0.0",
-        "@sapdon/ui": "4.0.0",
-        "@sapdon/utils": "4.0.0",
+        "@sapdon/components": "4.1.0",
+        "@sapdon/core": "4.1.0",
+        "@sapdon/runtime": "4.1.0",
+        "@sapdon/ui": "4.1.0",
+        "@sapdon/utils": "4.1.0",
         "@rollup/plugin-commonjs": "^28.0.2",
         "@rollup/plugin-json": "^6.1.0",
         "@rollup/plugin-node-resolve": "^16.0.0",
